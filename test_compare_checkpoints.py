@@ -10,7 +10,7 @@ from compare_checkpoints import CHECKPOINTS, main
 
 
 class CompareCheckpointsTests(unittest.TestCase):
-    def test_all_five_use_same_frozen_tasks_and_settings(self):
+    def test_all_seven_use_same_frozen_tasks_and_settings(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             output = root / 'eval'
@@ -40,11 +40,11 @@ class CompareCheckpointsTests(unittest.TestCase):
                 probe.return_value.call.return_value = tasks
                 self.assertEqual(main(), 0)
                 probe.return_value.call.assert_called_once_with('list', split='dev')
-            self.assertEqual(len(commands), 5)
+            self.assertEqual(len(commands), 7)
             self.assertTrue(all(command == commands[0] for command in commands))
             self.assertEqual(commands[0][-4:], ['--task-id', 'a_1', '--task-id', 'b_2'])
             rows = json.loads((output / 'comparison.json').read_text())
-            self.assertEqual([row['checkpoint'] for row in rows], list(CHECKPOINTS))
+            self.assertEqual([row['checkpoint'] for row in rows], ['sft', 'rl-100', 'rl-200', 'rl-300', 'rl-400', 'rl-500', 'rl-600'])
             for row in rows:
                 self.assertEqual(row['success_rate'], .5)
                 self.assertEqual(row['average_steps'], 6)

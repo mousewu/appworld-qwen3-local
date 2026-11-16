@@ -1,4 +1,4 @@
-"""Evaluate five HF checkpoints sequentially on one frozen AppWorld task set."""
+"""Evaluate SFT and six RL checkpoints sequentially on one frozen AppWorld task set."""
 import argparse
 import csv
 import json
@@ -9,7 +9,7 @@ import sys
 from run_agent import WorldProcess
 
 
-CHECKPOINTS = ('sft', 'previous-final', 'rl-100', 'rl-200', 'rl-300')
+CHECKPOINTS = ('sft', 'rl-100', 'rl-200', 'rl-300', 'rl-400', 'rl-500', 'rl-600')
 
 
 def write_summary(output, rows):

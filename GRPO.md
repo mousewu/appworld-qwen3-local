@@ -230,20 +230,22 @@ stderr, Unicode, lines longer than the UI limit, exit status, file allowlisting 
 resubmission after change. Cloud delivery and a live GPU/Ray run still need verification
 in the server environment.
 
-### Compare five checkpoints on held-out tasks
+### Compare SFT and RL checkpoints on held-out tasks
 
 Run from the project checkout with the existing evaluation dependencies and
-AppWorld dataset. Pass five standalone Hugging Face model directories:
+AppWorld dataset. Pass the SFT baseline and the six standalone Hugging Face RL checkpoints.
 
 ```bash
 python compare_checkpoints.py \
   --appworld-root /path/to/appworld-data \
   --appworld-python /path/to/appworld-env/bin/python \
   --sft /path/to/sft/hf \
-  --previous-final /path/to/previous-run/hf \
   --rl-100 /path/to/exported/rl-100 \
   --rl-200 /path/to/exported/rl-200 \
-  --rl-300 /path/to/current-run/hf \
+  --rl-300 /path/to/current-run/hf/rollout_000299 \
+  --rl-400 /path/to/current-run/hf/rollout_000399 \
+  --rl-500 /path/to/current-run/hf/rollout_000499 \
+  --rl-600 /path/to/current-run/hf/rollout_000599 \
   --output-dir /path/to/new/checkpoint-comparison
 ```
 
@@ -262,7 +264,7 @@ contains the individual task results and traces.
 
 The launcher writes one HF directory per saved rollout under
 `<run>/hf/rollout_{rollout_id:06d}`. For example, `SAVE_INTERVAL=100` with
-300 updates saves HF exports at rollout IDs 99, 199 and 299 with the native
+600 updates saves HF exports at rollout IDs 99, 199, 299, 399, 499 and 599 with the native
 Slime training loop. Point each comparison argument at its model directory.
 
 Earlier runs used a fixed `--save-hf <run>/hf` path, so their HF directory
@@ -280,6 +282,5 @@ python "$SLIME_DIR/tools/convert_torch_dist_to_hf.py" \
   --output-dir /path/to/exported/rl-100
 ```
 
-Repeat for the 200-update checkpoint. The logged rollout IDs are zero-based
-(99, 199 and 299 for 100, 200 and 300 updates). Confirm checkpoint naming in
+Repeat for each required checkpoint. Logged rollout IDs are zero-based. Confirm checkpoint naming in
 the server's save logs and check the converter's `--help` in that environment.
