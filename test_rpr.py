@@ -252,6 +252,10 @@ class RPRTests(unittest.TestCase):
             self.assertEqual(command[command.index('--num-critic-only-steps')+1], '4')
             self.assertEqual(command[command.index('--rollout-num-gpus')+1], '2')
             self.assertEqual(command[command.index('--n-samples-per-prompt')+1], '1')
+            self.assertIn('--use-tensorboard', command)
+            self.assertNotIn('--tb-project-name', command)
+            self.assertEqual([token for token in command if token.startswith('--tb-')],
+                             ['--tb-gae-gamma-turn', '--tb-gae-lambda-turn'])
 
     def test_rpr_dry_run_materializes_reproducible_command(self):
         class ListWorker:

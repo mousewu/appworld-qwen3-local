@@ -146,7 +146,10 @@ def training_args(a, prompt_file, output, role_config, task_config, model_config
         '--update-weights-interval','1', '--use-fault-tolerance',
         '--rollout-health-check-interval','30', '--rollout-health-check-timeout','120',
         '--rollout-health-check-first-wait','600',
-        '--use-tensorboard', '--tb-project-name','appworld_rpr', '--seed',str(a.seed),
+        # Terminal-RSI reserves the --tb-* prefix for TB-GAE typo detection,
+        # so its otherwise-valid Megatron --tb-project-name flag is rejected.
+        # TENSORBOARD_DIR already isolates every run; no project-name flag is needed.
+        '--use-tensorboard', '--seed',str(a.seed),
     ]
     if a.tp_size > 1:
         args.append('--sequence-parallel')
