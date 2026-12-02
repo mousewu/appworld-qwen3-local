@@ -26,6 +26,8 @@ import megatron.core
 import transformer_engine
 import sglang
 import slime
+from slime.backends.sglang_utils.arguments import sglang_parse_args
+from slime_grpo_driver import normalize_sglang_parallel_args
 
 required = int(sys.argv[1])
 config = json.load(open(sys.argv[2]))
@@ -36,7 +38,11 @@ if not torch.cuda.is_bf16_supported():
     raise SystemExit("Visible GPUs do not support BF16")
 if config.get("model_type") != "qwen3" or config.get("hidden_size") != 2560:
     raise SystemExit("MODEL is not the supported Qwen3-4B architecture")
+sglang_args = sglang_parse_args()
+aliases = normalize_sglang_parallel_args(sglang_args)
 print(f"Slime runtime OK: GPUs={visible}, BF16=True, model={config.get('model_type')}")
+print("SGLang parallel argument compatibility OK: " +
+      (", ".join(aliases) if aliases else "both naming schemes already available"))
 PY
 
 "$SLIME_PYTHON" "$PROJECT_DIR/run_agent.py" --check-env \
